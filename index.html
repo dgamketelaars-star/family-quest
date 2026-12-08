@@ -1,0 +1,245 @@
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging-compat.js"></script>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Family Quest 🏆</title>
+  <link rel="stylesheet" href="style.css" />
+
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0b1220" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Family Quest" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="hero-banner">
+      <img src="family-banner.png" alt="Family Quest banner" class="hero-image" />
+    </div>
+
+    <h1>Family Quest 🏆</h1>
+    <p class="tagline">Daily missions, coins, fun and a little bit of chaos.</p>
+    <p class="date" id="dateText">Date</p>
+    <div class="header-divider"></div>
+  </header>
+
+  <main>
+
+    <section class="intro-section">
+      <h2>Welcome to Family Quest 🏆</h2>
+      <p>
+        A fun family game board for daily missions, silly challenges,
+        good moments and healthy competition.
+      </p>
+    </section>
+
+    <section class="dashboard-section">
+      <h2>Leaderboard Podium</h2>
+
+      <div class="weekly-winner-card">
+        <div class="weekly-winner-icon">🏆</div>
+        <div>
+          <p class="weekly-label">Last Weekly Winner</p>
+          <h3 id="weeklyWinnerName">No winner yet</h3>
+          <p id="weeklyWinnerCoins">0 coins</p>
+          <p id="weeklyWinnerWeek" class="muted-text">Week -</p>
+        </div>
+      </div>
+
+      <div class="podium-grid">
+        <div class="podium-card podium-second" id="podiumSecondCard">
+          <div class="podium-rank">#2</div>
+          <h3 id="podiumSecondName">-</h3>
+          <p id="podiumSecondCoins">0 coins</p>
+        </div>
+
+        <div class="podium-card podium-first" id="podiumFirstCard">
+          <div class="podium-rank">#1 👑</div>
+          <h3 id="podiumFirstName">-</h3>
+          <p id="podiumFirstCoins">0 coins</p>
+        </div>
+
+        <div class="podium-card podium-third" id="podiumThirdCard">
+          <div class="podium-rank">#3</div>
+          <h3 id="podiumThirdName">-</h3>
+          <p id="podiumThirdCoins">0 coins</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="profiles-section" id="teamSection">
+      <h2>Meet the Team</h2>
+
+      <div class="profiles-grid">
+      </div>
+    </section>
+
+    <section class="dashboard-section" id="quickActionsSection">
+      <h2>Quick Actions</h2>
+      <div class="action-buttons">
+        <button onclick="scrollToSection('missionsSection')">Mission Board</button>
+        <button onclick="scrollToSection('randomMissionSection')">Random Mission</button>
+        <button onclick="scrollToSection('questionSection')">Question of the Day</button>
+        <button onclick="scrollToSection('challengeSection')">Challenge Arena</button>
+        <button onclick="scrollToSection('statsSection')">Stats</button>
+        <button onclick="resetTodayOnly()">Reset Today</button>
+      </div>
+    </section>
+
+    <section class="dashboard-section" id="randomMissionSection">
+      <h2>Random Mission</h2>
+      <p class="question-text" id="randomMissionText">Loading mission...</p>
+
+      <div class="random-mission-controls">
+        <select id="randomMissionPlayer" class="player-select"></select>
+        <button onclick="completeRandomMission()">Complete Mission (+2)</button>
+        <button onclick="newRandomMission()">New Random Mission</button>
+      </div>
+    </section>
+
+    <section class="dashboard-section" id="missionsSection">
+      <h2>Mission Board</h2>
+
+      <details class="missions-dropdown">
+        <summary>Show coin missions</summary>
+
+        <div class="missions-grid">
+          <div class="mission-card">
+            <h3>Dishwasher</h3>
+            <p>3 coins</p>
+            <select id="dishwasherPlayer" class="player-select"></select>
+            <button onclick="claimMission(3, 'dishwasherPlayer', 'dishwasher')">Claim mission</button>
+          </div>
+
+          <div class="mission-card">
+            <h3>Vacuum</h3>
+            <p>2 coins</p>
+            <select id="vacuumPlayer" class="player-select"></select>
+            <button onclick="claimMission(2, 'vacuumPlayer', 'vacuum')">Claim mission</button>
+          </div>
+
+          <div class="mission-card">
+            <h3>Cook dinner</h3>
+            <p>4 coins</p>
+            <select id="cookPlayer" class="player-select"></select>
+            <button onclick="claimMission(4, 'cookPlayer', 'cook')">Claim mission</button>
+          </div>
+
+          <div class="mission-card">
+            <h3>Compliment everyone</h3>
+            <p>2 coins</p>
+            <p class="rule-text">Max 2 times per day per person for coins</p>
+            <select id="complimentPlayer" class="player-select"></select>
+            <button onclick="claimLimitedMission('compliments', 'complimentPlayer', 2, 2, 'compliment')">Claim mission</button>
+          </div>
+
+          <div class="mission-card">
+            <h3>Hug everyone</h3>
+            <p>2 coins</p>
+            <p class="rule-text">Max 2 times per day per person for coins</p>
+            <select id="hugPlayer" class="player-select"></select>
+            <button onclick="claimLimitedMission('hugs', 'hugPlayer', 2, 2, 'hug')">Claim mission</button>
+          </div>
+
+          <div class="mission-card">
+            <h3>On time in bed</h3>
+            <p>2 coins</p>
+            <select id="bedPlayer" class="player-select"></select>
+            <button onclick="claimMission(2, 'bedPlayer', 'bed')">Claim mission</button>
+          </div>
+
+          <div class="mission-card">
+            <h3>Survive the decibel meter</h3>
+            <p>1 coin</p>
+            <select id="decibelPlayer" class="player-select"></select>
+            <button onclick="claimMission(1, 'decibelPlayer', 'decibel')">Claim mission</button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="dashboard-section" id="questionSection">
+      <h2>Question of the Day</h2>
+      <p class="question-text" id="questionText">Loading question...</p>
+
+      <div class="action-buttons question-actions">
+        <button onclick="newQuestion()">New Question</button>
+        <button onclick="saveAnswers()">Save Answers</button>
+      </div>
+
+      <div class="answer-board" id="answerBoard"></div>
+
+      <div class="answer-grid">
+      </div>
+    </section>
+
+    <section class="dashboard-section" id="challengeSection">
+      <h2>Challenge Arena</h2>
+      <p class="challenge-text" id="challengeText">Loading challenge...</p>
+
+      <div class="action-buttons">
+        <button onclick="newChallenge()">New Challenge</button>
+      </div>
+    </section>
+
+    <section class="dashboard-section" id="statsSection">
+      <h2>Stats & History</h2>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <p class="stat-label">Current Team Coins</p>
+          <h3 id="teamCurrentCoins">0</h3>
+        </div>
+
+        <div class="stat-card">
+          <p class="stat-label">Lifetime Team Coins</p>
+          <h3 id="teamTotalCoins">0</h3>
+        </div>
+
+        <div class="stat-card">
+          <p class="stat-label">Best Streak</p>
+          <h3 id="bestStreak">0</h3>
+        </div>
+
+        <div class="stat-card">
+          <p class="stat-label">Top Lifetime Earner</p>
+          <h3 id="mostCoinsPlayer">-</h3>
+        </div>
+      </div>
+
+      <div class="history-card">
+        <h3>Recent Coin History</h3>
+        <div id="coinHistoryList" class="coin-history-list"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>Family Quest 🏆</p>
+    <p>Built with coins, questions and questionable chaos.</p>
+  </footer>
+
+  <div id="toast" class="toast"></div>
+  <div id="coinAnimation" class="coin-animation"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="family.config.js"></script>
+  <script src="script.js"></script>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("service-worker.js");
+      });
+    }
+  </script>
+</body>
+</html>
